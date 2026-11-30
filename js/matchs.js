@@ -3,6 +3,7 @@ import { doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10
 import { db, invaliderCache } from "./firebase.js";
 import { toast, confirmer, ouvrirModal, chargement, formaterDate, versDate, versISO, echapper } from "./ui.js";
 import { trouverLogoClub, rendreLogoClubHTML } from "./logos_clubs.js";
+import { resoudreDomicileMatch } from "./fff_calendrier_sync.js";
 
 const cache = new Map();
 
@@ -24,12 +25,21 @@ export function carteMatch(id, d, { admin = false, gestion = false, modeSelectio
     cache.set(id, d);
     const adv = echapper(d.adversaire || 'Adversaire');
     const logoAdv = rendreLogoClubHTML(d.adversaire, { url: d.logo, classe: 'logo' });
+    const domicile = resoudreDomicileMatch(d);
+    const aExterieur = domicile === false;
+    const badgeLieu = domicile === true
+        ? `<span class="venue-badge home">🏠 Domicile</span>`
+        : domicile === false
+            ? `<span class="venue-badge away">✈️ Extérieur</span>`
+            : '';
 
     let centre = `<div class="vs-box">VS</div>`;
     let badge = '';
     if (estJoue(d)) {
         const c = Number(d.score_chalosse), a = Number(d.score_adversaire);
-        centre = `<div class="score-box">${c}<span>-</span>${a}</div>`;
+        centre = aExterieur
+            ? `<div class="score-box">${a}<span>-</span>${c}</div>`
+            : `<div class="score-box">${c}<span>-</span>${a}</div>`;
         const r = c > a ? ['Victoire', 'win'] : c < a ? ['Défaite', 'loss'] : ['Nul', 'draw'];
         badge = `<span class="result-badge ${r[1]}">${r[0]}</span>`;
     } else {
@@ -48,6 +58,13 @@ export function carteMatch(id, d, { admin = false, gestion = false, modeSelectio
         ? `<span class="match-select-pill">${selectionne ? '✓ Sélectionné' : '☐ Sélectionner'}</span>`
         : '';
 
+    const blocGauche = aExterieur
+        ? `${logoAdv}<span class="team-name">${adv}</span>`
+        : `<img src="chalosse.webp" class="logo" alt="FC Chalosse"><span class="team-name">FC Chalosse</span>`;
+    const blocDroite = aExterieur
+        ? `<span class="team-name">FC Chalosse</span><img src="chalosse.webp" class="logo" alt="FC Chalosse">`
+        : `<span class="team-name">${adv}</span>${logoAdv}`;
+
     return `
         <div class="match-container${modeSelection ? ' selectable' : ''}${selectionne ? ' selected' : ''}" data-match-id="${id}">
             ${pillSelect}
@@ -55,17 +72,16 @@ export function carteMatch(id, d, { admin = false, gestion = false, modeSelectio
             <a href="match_detail.html?match=${id}" class="match-row" style="${modeSelection ? 'padding-top:46px' : ''}">
                 <div class="match-content">
                     <div class="team">
-                        <img src="chalosse.webp" class="logo" alt="FC Chalosse">
-                        <span class="team-name">FC Chalosse</span>
+                        ${blocGauche}
                     </div>
                     ${centre}
                     <div class="team right">
-                        <span class="team-name">${adv}</span>
-                        ${logoAdv}
+                        ${blocDroite}
                     </div>
                 </div>
                 <div class="match-date">
                     ${badge}
+                    ${badgeLieu}
                     <span>📅 ${echapper(formaterDate(d.date))}</span>
                 </div>
             </a>
@@ -77,13 +93,14 @@ export function carteMatch(id, d, { admin = false, gestion = false, modeSelectio
 export function editerMatchComplet(id, d) {
     return ouvrirModal((boite, fermer) => {
         let equipeChoisie = d.equipe_type === 'reserve' ? 'reserve' : 'premiere';
+        let estDomicile = resoudreDomicileMatch(d) !== false;
         const scoreC = estJoue(d) ? d.score_chalosse : '';
         const scoreA = estJoue(d) ? d.score_adversaire : '';
         const dateIso = versISO(d.date);
 
         boite.innerHTML = `
             <h3 class="modal-title">✏️ Modifier le match</h3>
-            <p class="modal-text">Modifiez l'équipe, l'adversaire, la date ou le score.</p>
+            <p class="modal-text">Modifiez l'équipe, l'adversaire, la date, le lieu ou le score.</p>
             <form id="form-edit-match">
                 <label style="margin-top: 10px;">Équipe concernée</label>
                 <div class="choice-grid" id="modal-choix-equipe">
@@ -92,6 +109,16 @@ export function editerMatchComplet(id, d) {
                     </button>
                     <button type="button" class="choice-card reserve ${equipeChoisie === 'reserve' ? 'active' : ''}" data-eq="reserve" style="padding: 10px 8px;">
                         <span>🟢 Réserve</span>
+                    </button>
+                </div>
+
+                <label style="margin-top: 10px;">Lieu du match</label>
+                <div class="choice-grid" id="modal-choix-lieu">
+                    <button type="button" class="choice-card ${estDomicile ? 'active' : ''}" data-dom="true" style="padding: 10px 8px;">
+                        <span>🏠 Domicile</span>
+                    </button>
+                    <button type="button" class="choice-card ${!estDomicile ? 'active' : ''}" data-dom="false" style="padding: 10px 8px;">
+                        <span>✈️ Extérieur</span>
                     </button>
                 </div>
 
@@ -135,6 +162,13 @@ export function editerMatchComplet(id, d) {
             });
         });
 
+        boite.querySelectorAll('#modal-choix-lieu [data-dom]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                boite.querySelectorAll('#modal-choix-lieu [data-dom]').forEach(b => b.classList.toggle('active', b === btn));
+                estDomicile = btn.dataset.dom === 'true';
+            });
+        });
+
         const inAdv = boite.querySelector('#edit-adv');
         const lblAdv = boite.querySelector('#lbl-adv-score');
         inAdv.addEventListener('input', () => {
@@ -163,6 +197,7 @@ export function editerMatchComplet(id, d) {
 
             const maj = {
                 equipe_type: equipeChoisie,
+                domicile: estDomicile,
                 adversaire: adversaire,
                 date: date,
                 logo: logoResolu,

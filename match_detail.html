@@ -102,6 +102,7 @@
         import { db, auth, chargerProfil, lireCollection, lireDoc, invaliderCache } from "./js/firebase.js";
         import { toast, confirmer, chargement, echapper, formaterDate, initiales, estSoiMeme } from "./js/ui.js";
         import { editerMatchComplet } from "./js/matchs.js";
+        import { resoudreDomicileMatch } from "./js/fff_calendrier_sync.js";
         import { DISPOSITIFS, extraireCompoTactique, compilerListeCompo, rendreTerrainHTML, obtenirNumeroJoueur, ouvrirFicheJoueur } from "./js/tactique.js";
 
         const matchId = new URLSearchParams(window.location.search).get('match');
@@ -164,8 +165,10 @@
                 document.getElementById('titre-match').textContent = `Contre ${matchData.adversaire}`;
                 const score = (matchData.score_chalosse !== undefined && matchData.score_chalosse !== null)
                     ? ` · Score : ${matchData.score_chalosse} - ${matchData.score_adversaire}` : '';
+                const dom = resoudreDomicileMatch(matchData);
+                const infoLieu = dom === true ? ' · 🏠 Domicile' : dom === false ? ' · ✈️ Extérieur' : '';
                 document.getElementById('sous-titre-match').textContent =
-                    `${matchData.equipe_type === 'premiere' ? 'Équipe Première' : 'Équipe Réserve'} · ${formaterDate(matchData.date)}${score}`;
+                    `${matchData.equipe_type === 'premiere' ? 'Équipe Première' : 'Équipe Réserve'} · ${formaterDate(matchData.date)}${infoLieu}${score}`;
 
                 const tactique = extraireCompoTactique(matchData);
                 const compoIds = compilerListeCompo(tactique.titulaires, tactique.remplacants);

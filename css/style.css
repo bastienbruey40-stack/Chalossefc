@@ -205,6 +205,21 @@ h1, h2, h3 { line-height: 1.2; }
 .result-badge.loss { background: var(--rouge-doux); color: var(--rouge); }
 .result-badge.draw { background: var(--surface-2); color: var(--texte-2); border: 1px solid var(--border); }
 .result-badge.upcoming { background: var(--bleu-doux); color: var(--bleu); }
+.venue-badge {
+    font-size: .7rem; font-weight: 700; letter-spacing: .03em;
+    padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+}
+.venue-badge.home {
+    background: var(--jaune-doux); color: #8a6500;
+    border: 1px solid color-mix(in srgb, var(--jaune) 45%, transparent);
+}
+.venue-badge.away {
+    background: var(--surface-2); color: var(--texte-2);
+    border: 1px solid var(--border);
+}
+@media (prefers-color-scheme: dark) {
+    .venue-badge.home { color: var(--jaune); }
+}
 
 .btn-score-match, .btn-supprimer-match {
     position: absolute; top: 10px; z-index: 2;

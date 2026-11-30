@@ -134,12 +134,14 @@ async function executerImportFFF() {
     }
 
     const misAJour = plan.aMettreAJour.filter(u => u.type === 'match').length;
-    const logosAjoutes = plan.aMettreAJour.filter(u => u.type === 'logo').length;
+    const logosAjoutes = plan.aMettreAJour.filter(u => u.patch && Boolean(u.patch.logo) && u.type !== 'match').length;
+    const lieuxAjoutes = plan.aMettreAJour.filter(u => u.patch && typeof u.patch.domicile === 'boolean' && u.type !== 'match').length;
 
     return {
         ajoutes: plan.aAjouter.length,
         misAJour,
         logosAjoutes,
+        lieuxAjoutes,
         doublonsSupprimes: plan.aSupprimer.length,
         proteges: plan.proteges
     };

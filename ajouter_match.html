@@ -37,6 +37,18 @@
                 </button>
             </div>
 
+            <label>Lieu du match</label>
+            <div class="choice-grid" id="choix-lieu">
+                <button type="button" class="choice-card active" data-domicile="true">
+                    <span class="choice-ic">🏠</span>
+                    <span>Domicile</span>
+                </button>
+                <button type="button" class="choice-card" data-domicile="false">
+                    <span class="choice-ic">✈️</span>
+                    <span>Extérieur</span>
+                </button>
+            </div>
+
             <label for="adversaire">Nom de l'adversaire</label>
             <input type="text" id="adversaire" placeholder="Ex : FC Doazit" required>
 
@@ -59,11 +71,19 @@
         import { trouverLogoClub } from "./js/logos_clubs.js";
 
         let equipeChoisie = 'premiere';
+        let estDomicile = true;
 
         document.querySelectorAll('#choix-equipe [data-equipe]').forEach(btn => {
             btn.addEventListener('click', () => {
                 document.querySelectorAll('#choix-equipe [data-equipe]').forEach(b => b.classList.toggle('active', b === btn));
                 equipeChoisie = btn.dataset.equipe;
+            });
+        });
+
+        document.querySelectorAll('#choix-lieu [data-domicile]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#choix-lieu [data-domicile]').forEach(b => b.classList.toggle('active', b === btn));
+                estDomicile = btn.dataset.domicile === 'true';
             });
         });
 
@@ -87,6 +107,7 @@
             try {
                 await addDoc(collection(db, "matchs"), {
                     equipe_type: equipeChoisie,
+                    domicile: estDomicile,
                     adversaire: adversaire,
                     date: date,
                     logo: document.getElementById('logo').value.trim() || trouverLogoClub(adversaire),

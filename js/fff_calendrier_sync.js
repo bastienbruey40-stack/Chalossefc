@@ -13,60 +13,60 @@ export const MATCHS_FFF_CHALOSSE = [
     // =========================================================================
     // 🔵 ÉQUIPE PREMIÈRE (Séniors 1 - Départemental 2 Poule A & Coupes)
     // =========================================================================
-    { equipe_type: "premiere", date: "2026-08-23", adversaire: "Ciboure FC (Coupe de France)", score_chalosse: 3, score_adversaire: 1 },
-    { equipe_type: "premiere", date: "2026-08-26", adversaire: "Labenne OSC (Trophée des Champions)", score_chalosse: 1, score_adversaire: 3 },
-    { equipe_type: "premiere", date: "2026-08-29", adversaire: "SA Mauléonais (Coupe de France)", score_chalosse: 1, score_adversaire: 2 },
-    { equipe_type: "premiere", date: "2026-09-05", adversaire: "SC St-Pierre-du-Mont 2", score_chalosse: 2, score_adversaire: 2 },
-    { equipe_type: "premiere", date: "2026-09-18", adversaire: "Stade Montois 2", score_chalosse: 0, score_adversaire: 2 },
-    { equipe_type: "premiere", date: "2026-10-03", adversaire: "AS Bretagne-Marsan", score_chalosse: 3, score_adversaire: 0 },
-    { equipe_type: "premiere", date: "2026-10-11", adversaire: "St-Paul Despo (Coupe des Landes)", score_chalosse: 2, score_adversaire: 2 },
-    { equipe_type: "premiere", date: "2026-10-17", adversaire: "FC St-Geours 2", score_chalosse: 2, score_adversaire: 3 },
-    { equipe_type: "premiere", date: "2026-10-31", adversaire: "FC Marensin 2", score_chalosse: 5, score_adversaire: 1 },
-    { equipe_type: "premiere", date: "2026-11-08", adversaire: "St-Paul Despo", score_chalosse: 1, score_adversaire: 4 },
-    { equipe_type: "premiere", date: "2026-11-11", adversaire: "Hagetmau FC 2", score_chalosse: 2, score_adversaire: 1 },
-    { equipe_type: "premiere", date: "2026-11-14", adversaire: "Hagetmau FC 1 (Coupe des Landes)", score_chalosse: 3, score_adversaire: 1 },
-    { equipe_type: "premiere", date: "2026-11-21", adversaire: "JSFC Laluque Rion", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "premiere", date: "2026-11-29", adversaire: "FC des Deux Leyres", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "premiere", date: "2026-12-05", adversaire: "US Armagnac", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "premiere", date: "2026-12-12", adversaire: "Labenne OSC 2", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "premiere", date: "2027-01-23", adversaire: "Stade Montois 2", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "premiere", date: "2027-01-31", adversaire: "AS Bretagne-Marsan", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "premiere", date: "2027-02-06", adversaire: "FC St-Geours 2", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "premiere", date: "2027-03-06", adversaire: "Hagetmau FC 2", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "premiere", date: "2027-03-14", adversaire: "FC Marensin 2", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "premiere", date: "2027-03-20", adversaire: "St-Paul Despo", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "premiere", date: "2027-04-03", adversaire: "JSFC Laluque Rion", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "premiere", date: "2027-04-10", adversaire: "FC des Deux Leyres", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "premiere", date: "2027-05-01", adversaire: "Labenne OSC 2", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "premiere", date: "2027-05-15", adversaire: "US Armagnac", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "premiere", date: "2027-05-30", adversaire: "SC St-Pierre-du-Mont 2", score_chalosse: null, score_adversaire: null },
+    { equipe_type: "premiere", date: "2026-08-23", adversaire: "Ciboure FC (Coupe de France)", domicile: false, score_chalosse: 3, score_adversaire: 1 },
+    { equipe_type: "premiere", date: "2026-08-26", adversaire: "Labenne OSC (Trophée des Champions)", domicile: false, score_chalosse: 1, score_adversaire: 3 },
+    { equipe_type: "premiere", date: "2026-08-29", adversaire: "SA Mauléonais (Coupe de France)", domicile: true, score_chalosse: 1, score_adversaire: 2 },
+    { equipe_type: "premiere", date: "2026-09-05", adversaire: "SC St-Pierre-du-Mont 2", domicile: true, score_chalosse: 2, score_adversaire: 2 },
+    { equipe_type: "premiere", date: "2026-09-18", adversaire: "Stade Montois 2", domicile: false, score_chalosse: 0, score_adversaire: 2 },
+    { equipe_type: "premiere", date: "2026-10-03", adversaire: "AS Bretagne-Marsan", domicile: true, score_chalosse: 3, score_adversaire: 0 },
+    { equipe_type: "premiere", date: "2026-10-11", adversaire: "St-Paul Despo (Coupe des Landes)", domicile: false, score_chalosse: 2, score_adversaire: 2 },
+    { equipe_type: "premiere", date: "2026-10-17", adversaire: "FC St-Geours 2", domicile: true, score_chalosse: 2, score_adversaire: 3 },
+    { equipe_type: "premiere", date: "2026-10-31", adversaire: "FC Marensin 2", domicile: true, score_chalosse: 5, score_adversaire: 1 },
+    { equipe_type: "premiere", date: "2026-11-08", adversaire: "St-Paul Despo", domicile: false, score_chalosse: 1, score_adversaire: 4 },
+    { equipe_type: "premiere", date: "2026-11-11", adversaire: "Hagetmau FC 2", domicile: false, score_chalosse: 2, score_adversaire: 1 },
+    { equipe_type: "premiere", date: "2026-11-14", adversaire: "Hagetmau FC 1 (Coupe des Landes)", domicile: true, score_chalosse: 3, score_adversaire: 1 },
+    { equipe_type: "premiere", date: "2026-11-21", adversaire: "JSFC Laluque Rion", domicile: true, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "premiere", date: "2026-11-29", adversaire: "FC des Deux Leyres", domicile: false, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "premiere", date: "2026-12-05", adversaire: "US Armagnac", domicile: false, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "premiere", date: "2026-12-12", adversaire: "Labenne OSC 2", domicile: true, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "premiere", date: "2027-01-23", adversaire: "Stade Montois 2", domicile: true, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "premiere", date: "2027-01-31", adversaire: "AS Bretagne-Marsan", domicile: false, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "premiere", date: "2027-02-06", adversaire: "FC St-Geours 2", domicile: false, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "premiere", date: "2027-03-06", adversaire: "Hagetmau FC 2", domicile: true, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "premiere", date: "2027-03-14", adversaire: "FC Marensin 2", domicile: false, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "premiere", date: "2027-03-20", adversaire: "St-Paul Despo", domicile: true, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "premiere", date: "2027-04-03", adversaire: "JSFC Laluque Rion", domicile: false, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "premiere", date: "2027-04-10", adversaire: "FC des Deux Leyres", domicile: true, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "premiere", date: "2027-05-01", adversaire: "Labenne OSC 2", domicile: false, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "premiere", date: "2027-05-15", adversaire: "US Armagnac", domicile: true, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "premiere", date: "2027-05-30", adversaire: "SC St-Pierre-du-Mont 2", domicile: false, score_chalosse: null, score_adversaire: null },
 
     // =========================================================================
     // 🟢 ÉQUIPE RÉSERVE (Séniors 2 - Départemental 3 Poule C & Coupe des Réserves)
     // =========================================================================
-    { equipe_type: "reserve", date: "2026-09-05", adversaire: "SC St-Pierre-du-Mont 3", score_chalosse: 2, score_adversaire: 4 },
-    { equipe_type: "reserve", date: "2026-09-27", adversaire: "US Latrille St-Agnet", score_chalosse: 1, score_adversaire: 3 },
-    { equipe_type: "reserve", date: "2026-10-03", adversaire: "AS Bretagne-Marsan 2", score_chalosse: 1, score_adversaire: 1 },
-    { equipe_type: "reserve", date: "2026-10-10", adversaire: "FC Born 2 (Coupe des Réserves)", score_chalosse: 2, score_adversaire: 3 },
-    { equipe_type: "reserve", date: "2026-10-17", adversaire: "AS Maurrinoise", score_chalosse: 0, score_adversaire: 4 },
-    { equipe_type: "reserve", date: "2026-10-31", adversaire: "FC Amou Poudenx", score_chalosse: 1, score_adversaire: 1 },
-    { equipe_type: "reserve", date: "2026-11-08", adversaire: "ES Montoise 3", score_chalosse: 2, score_adversaire: 1 },
-    { equipe_type: "reserve", date: "2026-11-14", adversaire: "St-Perdon Sports 2", score_chalosse: 2, score_adversaire: 2 },
-    { equipe_type: "reserve", date: "2026-11-21", adversaire: "US Marsan 2", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "reserve", date: "2026-11-29", adversaire: "AS Cazérienne 2", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "reserve", date: "2026-12-05", adversaire: "SA Saint-Sever 2", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "reserve", date: "2026-12-12", adversaire: "US Armagnac 2", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "reserve", date: "2027-01-24", adversaire: "US Latrille St-Agnet", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "reserve", date: "2027-01-31", adversaire: "AS Bretagne-Marsan 2", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "reserve", date: "2027-02-06", adversaire: "AS Maurrinoise", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "reserve", date: "2027-03-06", adversaire: "St-Perdon Sports 2", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "reserve", date: "2027-03-14", adversaire: "FC Amou Poudenx", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "reserve", date: "2027-03-20", adversaire: "ES Montoise 3", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "reserve", date: "2027-04-03", adversaire: "US Marsan 2", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "reserve", date: "2027-04-10", adversaire: "AS Cazérienne 2", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "reserve", date: "2027-05-01", adversaire: "SA Saint-Sever 2", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "reserve", date: "2027-05-15", adversaire: "US Armagnac 2", score_chalosse: null, score_adversaire: null },
-    { equipe_type: "reserve", date: "2027-05-30", adversaire: "SC St-Pierre-du-Mont 3", score_chalosse: null, score_adversaire: null }
+    { equipe_type: "reserve", date: "2026-09-05", adversaire: "SC St-Pierre-du-Mont 3", domicile: true, score_chalosse: 2, score_adversaire: 4 },
+    { equipe_type: "reserve", date: "2026-09-27", adversaire: "US Latrille St-Agnet", domicile: false, score_chalosse: 1, score_adversaire: 3 },
+    { equipe_type: "reserve", date: "2026-10-03", adversaire: "AS Bretagne-Marsan 2", domicile: true, score_chalosse: 1, score_adversaire: 1 },
+    { equipe_type: "reserve", date: "2026-10-10", adversaire: "FC Born 2 (Coupe des Réserves)", domicile: true, score_chalosse: 2, score_adversaire: 3 },
+    { equipe_type: "reserve", date: "2026-10-17", adversaire: "AS Maurrinoise", domicile: true, score_chalosse: 0, score_adversaire: 4 },
+    { equipe_type: "reserve", date: "2026-10-31", adversaire: "FC Amou Poudenx", domicile: true, score_chalosse: 1, score_adversaire: 1 },
+    { equipe_type: "reserve", date: "2026-11-08", adversaire: "ES Montoise 3", domicile: false, score_chalosse: 2, score_adversaire: 1 },
+    { equipe_type: "reserve", date: "2026-11-14", adversaire: "St-Perdon Sports 2", domicile: false, score_chalosse: 2, score_adversaire: 2 },
+    { equipe_type: "reserve", date: "2026-11-21", adversaire: "US Marsan 2", domicile: true, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "reserve", date: "2026-11-29", adversaire: "AS Cazérienne 2", domicile: false, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "reserve", date: "2026-12-05", adversaire: "SA Saint-Sever 2", domicile: true, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "reserve", date: "2026-12-12", adversaire: "US Armagnac 2", domicile: false, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "reserve", date: "2027-01-24", adversaire: "US Latrille St-Agnet", domicile: true, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "reserve", date: "2027-01-31", adversaire: "AS Bretagne-Marsan 2", domicile: false, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "reserve", date: "2027-02-06", adversaire: "AS Maurrinoise", domicile: false, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "reserve", date: "2027-03-06", adversaire: "St-Perdon Sports 2", domicile: true, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "reserve", date: "2027-03-14", adversaire: "FC Amou Poudenx", domicile: false, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "reserve", date: "2027-03-20", adversaire: "ES Montoise 3", domicile: true, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "reserve", date: "2027-04-03", adversaire: "US Marsan 2", domicile: false, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "reserve", date: "2027-04-10", adversaire: "AS Cazérienne 2", domicile: true, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "reserve", date: "2027-05-01", adversaire: "SA Saint-Sever 2", domicile: false, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "reserve", date: "2027-05-15", adversaire: "US Armagnac 2", domicile: true, score_chalosse: null, score_adversaire: null },
+    { equipe_type: "reserve", date: "2027-05-30", adversaire: "SC St-Pierre-du-Mont 3", domicile: false, score_chalosse: null, score_adversaire: null }
 ];
 
 function versDatePur(val) {
@@ -155,6 +155,38 @@ export function aUneCompoOuStats(d) {
     }
     if (d.stats_joueurs && Object.keys(d.stats_joueurs).length > 0) return true;
     return false;
+}
+
+/**
+ * Résout si un match se joue à domicile (`true`), à l'extérieur (`false`) ou inconnu (`null`).
+ * Utilise le champ `domicile` enregistré, ou à défaut le calendrier officiel FFF.
+ */
+export function resoudreDomicileMatch(matchData) {
+    if (!matchData) return null;
+    if (typeof matchData.domicile === 'boolean') return matchData.domicile;
+
+    const equipe = matchData.equipe_type === 'reserve' ? 'reserve' : 'premiere';
+    const dateISO = normaliserDateISO(matchData.date);
+    const club = cleClubAdversaire(matchData.adversaire);
+    const coupe = estMatchCoupe(matchData.adversaire);
+    const phase = phaseSaison(dateISO);
+
+    const fff = MATCHS_FFF_CHALOSSE.map(m => ({
+        m,
+        equipe: m.equipe_type === 'reserve' ? 'reserve' : 'premiere',
+        dateISO: normaliserDateISO(m.date),
+        club: cleClubAdversaire(m.adversaire),
+        coupe: estMatchCoupe(m.adversaire),
+        phase: phaseSaison(normaliserDateISO(m.date))
+    }));
+
+    const trouve =
+        fff.find(f => f.equipe === equipe && f.club && f.club === club && f.coupe === coupe && ecartJours(dateISO, f.dateISO) <= 3) ||
+        fff.find(f => f.equipe === equipe && f.club && f.club === club && f.coupe === coupe && (f.phase === phase || phase === 'inconnue')) ||
+        fff.find(f => f.equipe === equipe && f.coupe === coupe && dateISO && f.dateISO === dateISO) ||
+        fff.find(f => f.equipe === equipe && f.club && f.club === club && ecartJours(dateISO, f.dateISO) <= 3);
+
+    return trouve && typeof trouve.m.domicile === 'boolean' ? trouve.m.domicile : null;
 }
 
 /**
@@ -302,6 +334,7 @@ export function planifierSynchronisationFFF(matchsExistants, notesMatchIds = new
                 equipe_type: m.equipe_type,
                 adversaire: m.adversaire,
                 date: m.date,
+                domicile: m.domicile,
                 logo: trouverLogoClub(m.adversaire),
                 score_chalosse: m.score_chalosse,
                 score_adversaire: m.score_adversaire,
@@ -312,18 +345,22 @@ export function planifierSynchronisationFFF(matchsExistants, notesMatchIds = new
 
         const data = docItem.data;
         const logoAuto = !data.logo ? trouverLogoClub(data.adversaire || m.adversaire) : '';
+        const domicileAuto = (typeof data.domicile !== 'boolean' && typeof m.domicile === 'boolean') ? m.domicile : null;
 
         if (docItem.estProtege) {
             // RÈGLE D'OR : match avec score, compo, stats, notes ou édition manuelle -> INTACT !
             proteges++;
-            if (logoAuto) {
-                aMettreAJour.push({ id: docItem.id, patch: { logo: logoAuto }, type: 'logo' });
+            if (logoAuto || domicileAuto !== null) {
+                const patch = {};
+                if (logoAuto) patch.logo = logoAuto;
+                if (domicileAuto !== null) patch.domicile = domicileAuto;
+                aMettreAJour.push({ id: docItem.id, patch, type: logoAuto ? 'logo' : 'meta' });
             }
             continue;
         }
 
         // Match existant SANS score, SANS compo, SANS stats, SANS notes et NON modifié manuellement :
-        // on peut compléter son score officiel et/ou sa date officielle si reportée.
+        // on peut compléter son score officiel, sa date officielle et/ou son lieu Domicile/Extérieur.
         const patch = {};
         let modifMatch = false;
 
@@ -339,11 +376,14 @@ export function planifierSynchronisationFFF(matchsExistants, notesMatchIds = new
         if (logoAuto) {
             patch.logo = logoAuto;
         }
+        if (domicileAuto !== null) {
+            patch.domicile = domicileAuto;
+        }
 
         if (modifMatch) {
             aMettreAJour.push({ id: docItem.id, patch, type: 'match' });
-        } else if (logoAuto) {
-            aMettreAJour.push({ id: docItem.id, patch: { logo: logoAuto }, type: 'logo' });
+        } else if (logoAuto || domicileAuto !== null) {
+            aMettreAJour.push({ id: docItem.id, patch, type: logoAuto ? 'logo' : 'meta' });
         }
     }
 

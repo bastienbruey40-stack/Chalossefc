@@ -75,6 +75,7 @@
         import { toast, confirmer, chargement, formaterDate } from "./js/ui.js";
         import { carteMatch, activerActionsMatchs, trierParDate, estJoue } from "./js/matchs.js";
         import { importerMatchsFFF } from "./js/fff_import.js";
+        import { resoudreDomicileMatch } from "./js/fff_calendrier_sync.js";
 
         let estAdmin = false;
         let tousLesMatchs = [];
@@ -134,8 +135,8 @@
             const btn = document.getElementById('btn-import-fff');
             chargement(btn, true, 'Sync. FFF…');
             try {
-                const { ajoutes, misAJour, logosAjoutes, doublonsSupprimes, proteges } = await importerMatchsFFF();
-                const totalModifs = ajoutes + misAJour + logosAjoutes + doublonsSupprimes;
+                const { ajoutes, misAJour, logosAjoutes, lieuxAjoutes = 0, doublonsSupprimes, proteges } = await importerMatchsFFF();
+                const totalModifs = ajoutes + misAJour + logosAjoutes + lieuxAjoutes + doublonsSupprimes;
                 if (totalModifs === 0) {
                     toast(`Calendrier déjà à jour (${proteges} match(s) avec scores/compos conservés intacts).`, 'info', 4500);
                 } else {
@@ -145,6 +146,7 @@
                     if (misAJour > 0) details.push(`${misAJour} mis à jour`);
                     if (doublonsSupprimes > 0) details.push(`${doublonsSupprimes} doublon(s) vide(s) nettoyé(s)`);
                     if (logosAjoutes > 0) details.push(`${logosAjoutes} logo(s)`);
+                    if (lieuxAjoutes > 0) details.push(`${lieuxAjoutes} domicile/extérieur`);
                     toast(`Sync. FFF : ${details.join(', ')} (${proteges} match(s) scores/compos conservés).`, 'success', 5000);
                     await chargerMatchs(true);
                 }
@@ -172,7 +174,9 @@
             const q = document.getElementById('recherche-match').value.trim().toLowerCase();
             const garder = (m) => {
                 const okStatut = filtre === 'tous' || (filtre === 'joues' ? estJoue(m.data) : !estJoue(m.data));
-                const okTexte = !q || `${m.data.adversaire || ''} ${m.data.date || ''} ${formaterDate(m.data.date)}`.toLowerCase().includes(q);
+                const dom = resoudreDomicileMatch(m.data);
+                const texteLieu = dom === true ? 'domicile' : dom === false ? 'exterieur extérieur' : '';
+                const okTexte = !q || `${m.data.adversaire || ''} ${m.data.date || ''} ${formaterDate(m.data.date)} ${texteLieu}`.toLowerCase().includes(q);
                 return okStatut && okTexte;
             };
             const liste = tousLesMatchs.filter(garder);
