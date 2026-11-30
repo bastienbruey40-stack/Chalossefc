@@ -51,12 +51,33 @@ service cloud.firestore {
       allow create, update, delete: if estAdmin();
     }
 
+    // Empêche un utilisateur de voter / se noter lui-même (par UID ou Prénom + Nom)
+    function estAutoVote() {
+      let cibleId = ('joueurId' in request.resource.data)
+        ? request.resource.data.joueurId
+        : (('joueur_id' in request.resource.data) ? request.resource.data.joueur_id : '');
+      let moi = exists(/databases/$(database)/documents/utilisateurs/$(request.auth.uid))
+        ? get(/databases/$(database)/documents/utilisateurs/$(request.auth.uid)).data
+        : null;
+      let cible = (cibleId != '' && exists(/databases/$(database)/documents/utilisateurs/$(cibleId)))
+        ? get(/databases/$(database)/documents/utilisateurs/$(cibleId)).data
+        : null;
+      return cibleId == request.auth.uid || (
+        moi != null && cible != null &&
+        'prenom' in moi && 'nom' in moi && 'prenom' in cible && 'nom' in cible &&
+        moi.prenom != '' && moi.nom != '' &&
+        moi.prenom.lower() == cible.prenom.lower() &&
+        moi.nom.lower() == cible.nom.lower()
+      );
+    }
+
     // 3. COLLECTION "notes" (Votes Homme du match)
     match /notes/{noteId} {
       allow read: if estConnecte();
 
-      // Tout membre connecté peut enregistrer ou modifier sa propre note
+      // Tout membre connecté peut enregistrer ou modifier sa propre note (sauf pour lui-même)
       allow create, update: if estConnecte() &&
+        !estAutoVote() &&
         (
           request.resource.data.voterId == request.auth.uid ||
           request.resource.data.votant_id == request.auth.uid ||

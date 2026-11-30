@@ -380,3 +380,40 @@ export function echapper(s) {
 export function initiales(prenom, nom) {
     return `${(prenom || '').charAt(0)}${(nom || '').charAt(0)}`.toUpperCase() || '?';
 }
+
+function normaliserIdentite(s) {
+    return String(s || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+}
+
+/**
+ * Détermine si le joueur cible correspond à l'utilisateur connecté
+ * (même UID, lien explicite, même e-mail, ou même Prénom + Nom normalisés).
+ */
+export function estSoiMeme(utilisateur, profil, joueurId, joueurData = null) {
+    if (!joueurId) return false;
+    const uid = utilisateur?.uid || '';
+    if (uid && joueurId === uid) return true;
+    if (profil?.joueur_id && profil.joueur_id === joueurId) return true;
+    if (joueurData?.compte_uid && uid && joueurData.compte_uid === uid) return true;
+
+    const uMail = String(utilisateur?.email || profil?.email || '').trim().toLowerCase();
+    const jMail = String(joueurData?.email || '').trim().toLowerCase();
+    if (uMail && jMail && uMail === jMail) return true;
+
+    const uP = normaliserIdentite(profil?.prenom);
+    const uN = normaliserIdentite(profil?.nom);
+    const jP = normaliserIdentite(joueurData?.prenom);
+    const jN = normaliserIdentite(joueurData?.nom);
+    if (!uP || !uN || !jP || !jN) return false;
+
+    if ((uP === jP && uN === jN) || (uP === jN && uN === jP)) return true;
+    if (uP === jP && ((jN.length === 1 && uN.startsWith(jN)) || (uN.length === 1 && jN.startsWith(uN)))) {
+        return true;
+    }
+    return false;
+}

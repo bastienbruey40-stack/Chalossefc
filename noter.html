@@ -36,13 +36,15 @@
     <script type="module">
         import { doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
         import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { db, auth, lireDoc, invaliderCache } from "./js/firebase.js";
-        import { toast, flash } from "./js/ui.js";
+        import { db, auth, chargerProfil, lireDoc, invaliderCache } from "./js/firebase.js";
+        import { toast, flash, estSoiMeme } from "./js/ui.js";
 
         const urlParams = new URLSearchParams(window.location.search);
         const joueurId = urlParams.get('id');
         const matchId = urlParams.get('match');
         let utilisateurConnecte = null;
+        let estAutoVote = false;
+        let joueurCibleData = null;
 
         if (matchId) document.querySelector('.btn-retour').href = `match_detail.html?match=${matchId}`;
 
@@ -53,20 +55,31 @@
                 return;
             }
             utilisateurConnecte = user;
+            const [profil, resJoueur] = await Promise.all([
+                chargerProfil(user.uid).catch(() => null),
+                joueurId ? lireDoc("utilisateurs", joueurId).catch(() => null) : Promise.resolve(null)
+            ]);
+            joueurCibleData = resJoueur?.data || null;
+            document.getElementById('nom-joueur').textContent = resJoueur
+                ? `Noter ${resJoueur.data.prenom} ${resJoueur.data.nom}` : "Joueur introuvable";
+
+            estAutoVote = estSoiMeme(user, profil, joueurId, joueurCibleData);
+            if (estAutoVote) {
+                document.getElementById('note').disabled = true;
+                const btnValider = document.getElementById('btn-valider');
+                btnValider.disabled = true;
+                btnValider.textContent = "Vote indisponible";
+                const msg = document.getElementById('message-deja-note');
+                msg.style.display = "block";
+                msg.textContent = "🚫 Vous ne pouvez pas voter pour vous-même.";
+                return;
+            }
             verifierNoteExistante();
         });
 
-        async function chargerJoueur() {
-            if (!joueurId) return;
-            const res = await lireDoc("utilisateurs", joueurId);
-            document.getElementById('nom-joueur').textContent = res
-                ? `Noter ${res.data.prenom} ${res.data.nom}` : "Joueur introuvable";
-        }
-        chargerJoueur();
-
         // Vérifie si une note existe déjà
         async function verifierNoteExistante() {
-            if (!matchId || !joueurId || !utilisateurConnecte) return;
+            if (!matchId || !joueurId || !utilisateurConnecte || estAutoVote) return;
             const snap = await getDoc(doc(db, "notes", `${matchId}_${joueurId}_${utilisateurConnecte.uid}`));
             if (snap.exists()) {
                 const notePrecedente = snap.data().note;
@@ -81,6 +94,7 @@
         document.getElementById('form-note').addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!utilisateurConnecte) return toast("Vous n'êtes pas connecté.", 'error');
+            if (estAutoVote) return toast("Vous ne pouvez pas voter pour vous-même.", 'error');
             if (!matchId) return toast("Aucun match n'a été sélectionné.", 'error');
 
             const valeurNote = parseFloat(document.getElementById('note').value.replace(',', '.'));

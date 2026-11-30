@@ -100,14 +100,16 @@
         import { doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
         import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { db, auth, chargerProfil, lireCollection, lireDoc, invaliderCache } from "./js/firebase.js";
-        import { toast, confirmer, chargement, echapper, formaterDate, initiales } from "./js/ui.js";
+        import { toast, confirmer, chargement, echapper, formaterDate, initiales, estSoiMeme } from "./js/ui.js";
         import { editerMatchComplet } from "./js/matchs.js";
         import { DISPOSITIFS, extraireCompoTactique, compilerListeCompo, rendreTerrainHTML, obtenirNumeroJoueur, ouvrirFicheJoueur } from "./js/tactique.js";
 
         const matchId = new URLSearchParams(window.location.search).get('match');
 
         let utilisateurActuel = null;
+        let profilUtilisateurActuel = null;
         let estAdmin = false;
+        let autoVoteIds = new Set();
         let matchDataCourant = null;
         let notesDocsDuMatch = [];
         let notesDocsParVotant = {};
@@ -136,6 +138,7 @@
                 chargerProfil(user.uid).catch(() => null),
                 chargerDetailsMatch()
             ]);
+            profilUtilisateurActuel = profil;
             estAdmin = profil?.role === "admin";
             if (estAdmin) {
                 document.getElementById('outils-admin-match').classList.remove('hidden');
@@ -188,10 +191,20 @@
                         id,
                         prenom: d.prenom || '',
                         nom: d.nom || '',
+                        email: d.email || '',
+                        compte_uid: d.compte_uid || '',
                         nomComplet: `${d.prenom || ''} ${d.nom || ''}`.trim(),
                         poste: d.poste || '',
                         numero: (d.numero >= 1 && d.numero <= 14) ? Number(d.numero) : null
                     };
+                });
+
+                const profilConnecte = comptesMap[utilisateurActuel.uid] || profilUtilisateurActuel;
+                autoVoteIds = new Set();
+                compoIds.forEach(id => {
+                    if (estSoiMeme(utilisateurActuel, profilConnecte, id, joueursMap[id])) {
+                        autoVoteIds.add(id);
+                    }
                 });
 
                 const statsMatch = {};
@@ -314,7 +327,12 @@
                             slotIndex: idx,
                             dispositif: tactique.dispositif
                         });
+                        const estMoi = autoVoteIds.has(jId);
                         const noteSaved = notesExistantes[jId] !== undefined ? notesExistantes[jId] : "";
+                        const champNote = estMoi
+                            ? `<span class="tag" style="margin:0; font-size:.74rem; opacity:.85;" title="Vous ne pouvez pas vous noter vous-même">🚫 Vous-même</span>`
+                            : `<input type="number" inputmode="decimal" class="input-note note-joueur" data-id="${jId}"
+                                       min="0" max="10" step="0.5" value="${noteSaved}" placeholder="/10" aria-label="Note de ${echapper(j.nomComplet)}">`;
                         return `
                             <div class="joueur-ligne">
                                 <span style="display:inline-flex; align-items:center; gap:6px;">
@@ -322,8 +340,7 @@
                                     <span class="tag" style="margin:0;">${echapper(codePoste)}</span>
                                     <span class="joueur-nom">${echapper(j.nomComplet)}</span>
                                 </span>
-                                <input type="number" inputmode="decimal" class="input-note note-joueur" data-id="${jId}"
-                                       min="0" max="10" step="0.5" value="${noteSaved}" placeholder="/10" aria-label="Note de ${echapper(j.nomComplet)}">
+                                ${champNote}
                             </div>`;
                     }).join('');
                 }
@@ -338,15 +355,19 @@
                             benchIndex: idx,
                             dispositif: tactique.dispositif
                         });
+                        const estMoi = autoVoteIds.has(jId);
                         const noteSaved = notesExistantes[jId] !== undefined ? notesExistantes[jId] : "";
+                        const champNote = estMoi
+                            ? `<span class="tag" style="margin:0; font-size:.74rem; opacity:.85;" title="Vous ne pouvez pas vous noter vous-même">🚫 Vous-même</span>`
+                            : `<input type="number" inputmode="decimal" class="input-note note-joueur" data-id="${jId}"
+                                       min="0" max="10" step="0.5" value="${noteSaved}" placeholder="/10" aria-label="Note de ${echapper(j.nomComplet)}">`;
                         return `
                             <div class="joueur-ligne">
                                 <span style="display:inline-flex; align-items:center; gap:6px;">
                                     <span class="bench-num" style="min-width:22px; height:22px; font-size:.72rem;">${numRemp}</span>
                                     <span class="joueur-nom">${echapper(j.nomComplet)}</span>
                                 </span>
-                                <input type="number" inputmode="decimal" class="input-note note-joueur" data-id="${jId}"
-                                       min="0" max="10" step="0.5" value="${noteSaved}" placeholder="/10" aria-label="Note de ${echapper(j.nomComplet)}">
+                                ${champNote}
                             </div>`;
                     }).join('');
                 }
@@ -565,12 +586,14 @@
 
             const promesses = [];
             let invalide = false;
+            let autoVoteTente = false;
             document.querySelectorAll('.note-joueur').forEach(input => {
                 const val = input.value.trim().replace(',', '.');
                 if (val === "") return;
+                const joueurId = input.dataset.id;
+                if (autoVoteIds.has(joueurId)) { autoVoteTente = true; return; }
                 const note = parseFloat(val);
                 if (isNaN(note) || note < 0 || note > 10) { invalide = true; return; }
-                const joueurId = input.dataset.id;
                 promesses.push(setDoc(doc(db, "notes", `${matchId}_${joueurId}_${utilisateurActuel.uid}`), {
                     matchId: matchId,
                     joueurId: joueurId,
@@ -580,6 +603,7 @@
                 }));
             });
 
+            if (autoVoteTente) return toast("Vous ne pouvez pas voter pour vous-même.", 'error');
             if (invalide) return toast("Certaines notes ne sont pas entre 0 et 10.", 'error');
             if (promesses.length === 0) return toast("Vous n'avez saisi aucune note.", 'error');
 
