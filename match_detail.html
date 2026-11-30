@@ -85,7 +85,10 @@
                     <div class="muted" style="font-size:.76rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; margin-bottom:8px;">
                         Membres ayant participé au vote sur ce match (notes anonymes) :
                     </div>
-                    <div id="conteneur-chips-votants" style="display:flex; flex-direction:column; gap:6px;"></div>
+                    <div id="wrap-recherche-votants" class="search hidden" style="margin: 0 0 8px;">
+                        <input type="search" id="recherche-votants" placeholder="Rechercher un votant…" autocomplete="off" style="padding: 8px 12px 8px 36px; font-size: .86rem;">
+                    </div>
+                    <div id="conteneur-chips-votants" style="display:flex; flex-direction:column; gap:6px; max-height:360px; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-right:2px;"></div>
                 </div>
             </div>
             <div class="card" id="liste-classement">
@@ -99,7 +102,7 @@
     <script type="module">
         import { doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
         import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { db, auth, chargerProfil, lireCollection, lireDoc, invaliderCache } from "./js/firebase.js";
+        import { db, auth, chargerProfil, estSuperAdmin, lireCollection, lireDoc, invaliderCache } from "./js/firebase.js";
         import { toast, confirmer, chargement, echapper, formaterDate, initiales, estSoiMeme } from "./js/ui.js";
         import { editerMatchComplet } from "./js/matchs.js";
         import { resoudreDomicileMatch } from "./js/fff_calendrier_sync.js";
@@ -114,6 +117,7 @@
         let matchDataCourant = null;
         let notesDocsDuMatch = [];
         let notesDocsParVotant = {};
+        let listeVotantsCourante = [];
         let notesExistantes = {};
         let modeNoteActif = 'moyenne';
         let donneesCompoCourante = null;
@@ -135,14 +139,20 @@
             utilisateurActuel = user;
             if (!matchId) { window.location.href = "index.html"; return; }
 
+            estAdmin = estSuperAdmin(user.email);
+            if (estAdmin) {
+                document.getElementById('outils-admin-match').classList.remove('hidden');
+            }
+
             const [profil] = await Promise.all([
                 chargerProfil(user.uid).catch(() => null),
                 chargerDetailsMatch()
             ]);
             profilUtilisateurActuel = profil;
-            estAdmin = profil?.role === "admin";
+            estAdmin = estAdmin || profil?.role === "admin";
             if (estAdmin) {
                 document.getElementById('outils-admin-match').classList.remove('hidden');
+                rendreVotantsAdmin();
             }
         });
 
@@ -170,17 +180,6 @@
                 document.getElementById('sous-titre-match').textContent =
                     `${matchData.equipe_type === 'premiere' ? 'Équipe Première' : 'Équipe Réserve'} · ${formaterDate(matchData.date)}${infoLieu}${score}`;
 
-                const tactique = extraireCompoTactique(matchData);
-                const compoIds = compilerListeCompo(tactique.titulaires, tactique.remplacants);
-
-                if (compoIds.length === 0) {
-                    const lienAdmin = estAdmin ? `<br><a href="gerer_compo.html?match=${encodeURIComponent(matchId)}" class="btn-chip primary" style="margin-top:12px;">📋 Composer l'équipe</a>` : '';
-                    document.getElementById('vue-terrain-match').innerHTML = `<div class="empty">Aucune composition enregistrée pour ce match.${lienAdmin}</div>`;
-                    document.getElementById('vue-banc-match').classList.add('hidden');
-                    document.getElementById('liste-compo').innerHTML = `<p class="empty" style="margin:0">Aucune composition pour ce match.</p>`;
-                    return;
-                }
-
                 const joueursMap = {};
                 const comptesMap = {};
                 usersItems.forEach(({ id, data: d }) => {
@@ -203,6 +202,22 @@
                 });
 
                 const profilConnecte = comptesMap[utilisateurActuel.uid] || profilUtilisateurActuel;
+                if (estSuperAdmin(utilisateurActuel.email) || profilConnecte?.role === "admin") {
+                    estAdmin = true;
+                    document.getElementById('outils-admin-match').classList.remove('hidden');
+                }
+
+                const tactique = extraireCompoTactique(matchData);
+                const compoIds = compilerListeCompo(tactique.titulaires, tactique.remplacants);
+
+                if (compoIds.length === 0) {
+                    const lienAdmin = estAdmin ? `<br><a href="gerer_compo.html?match=${encodeURIComponent(matchId)}" class="btn-chip primary" style="margin-top:12px;">📋 Composer l'équipe</a>` : '';
+                    document.getElementById('vue-terrain-match').innerHTML = `<div class="empty">Aucune composition enregistrée pour ce match.${lienAdmin}</div>`;
+                    document.getElementById('vue-banc-match').classList.add('hidden');
+                    document.getElementById('liste-compo').innerHTML = `<p class="empty" style="margin:0">Aucune composition pour ce match.</p>`;
+                    return;
+                }
+
                 autoVoteIds = new Set();
                 compoIds.forEach(id => {
                     if (estSoiMeme(utilisateurActuel, profilConnecte, id, joueursMap[id])) {
@@ -222,10 +237,11 @@
 
                 notesItems.forEach(({ id: docId, data: noteData }) => {
                     const parts = docId.split('_');
-                    if (parts[0] === matchId || noteData.matchId === matchId || noteData.match_id === matchId) {
+                    const mId = noteData.matchId || noteData.match_id || parts[0];
+                    if (mId === matchId) {
                         notesDocsDuMatch.push(docId);
-                        const jId = parts[1] || noteData.joueurId || noteData.joueur_id;
-                        const voterId = parts[2] || noteData.voterId || noteData.votant_id;
+                        const jId = noteData.joueurId || noteData.joueur_id || parts[1];
+                        const voterId = noteData.voterId || noteData.votant_id || parts[2];
                         if (voterId) {
                             votantsUniques.add(voterId);
                             if (!notesDocsParVotant[voterId]) notesDocsParVotant[voterId] = [];
@@ -259,52 +275,21 @@
                 };
                 rendreVueTerrain();
 
-                if (estAdmin) {
-                    const elBadge = document.getElementById('nb-votants-badge');
-                    if (elBadge) elBadge.textContent = votantsUniques.size;
-                    const elNb = document.getElementById('nb-votants');
-                    if (elNb) elNb.textContent = votantsUniques.size;
-                    document.getElementById('admin-votants').style.display = 'block';
+                listeVotantsCourante = Array.from(votantsUniques).map(vId => {
+                    const c = comptesMap[vId];
+                    const prenom = c?.prenom || '';
+                    const nomFamille = c?.nom || '';
+                    const nomComplet = `${prenom} ${nomFamille}`.trim() || c?.email || 'Membre du club';
+                    return {
+                        id: vId,
+                        nomComplet,
+                        prenom,
+                        nomFamille,
+                        email: c?.email || ''
+                    };
+                }).sort((a, b) => a.nomComplet.localeCompare(b.nomComplet, 'fr', { sensitivity: 'base' }));
 
-                    const listeVotants = Array.from(votantsUniques).map(vId => {
-                        const c = comptesMap[vId];
-                        const prenom = c?.prenom || '';
-                        const nomFamille = c?.nom || '';
-                        const nomComplet = `${prenom} ${nomFamille}`.trim() || c?.email || 'Membre du club';
-                        return {
-                            id: vId,
-                            nomComplet,
-                            prenom,
-                            nomFamille,
-                            email: c?.email || ''
-                        };
-                    }).sort((a, b) => a.nomComplet.localeCompare(b.nomComplet, 'fr', { sensitivity: 'base' }));
-
-                    const conteneurVotants = document.getElementById('conteneur-chips-votants');
-                    if (conteneurVotants) {
-                        if (listeVotants.length === 0) {
-                            conteneurVotants.innerHTML = `<p class="muted" style="margin:0; font-size:.84rem;">Aucun vote enregistré pour l'instant sur ce match.</p>`;
-                        } else {
-                            conteneurVotants.innerHTML = listeVotants.map(v => {
-                                const nbNotes = (notesDocsParVotant[v.id] || []).length;
-                                return `
-                                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 10px; background:var(--surface); border:1px solid var(--border); border-radius:10px;">
-                                    <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-                                        <span class="avatar" style="width:28px; height:28px; font-size:.72rem; flex-shrink:0;">${echapper(initiales(v.prenom, v.nomFamille))}</span>
-                                        <div style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                            <strong style="font-size:.88rem; display:block;">${echapper(v.nomComplet)}</strong>
-                                            ${v.email ? `<small class="muted" style="font-size:.74rem;">✉️ ${echapper(v.email)}</small>` : ''}
-                                        </div>
-                                    </div>
-                                    <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-                                        <span class="tag" style="margin:0; background:rgba(34,197,94,.12); color:var(--vert); border-color:var(--vert); font-weight:700;">✓ A voté${nbNotes > 0 ? ` (${nbNotes})` : ''}</span>
-                                        <button type="button" class="btn-supprimer" data-suppr-voter-id="${echapper(v.id)}" data-nom-votant="${echapper(v.nomComplet)}" title="Supprimer tous les votes de ${echapper(v.nomComplet)} sur ce match" aria-label="Supprimer les votes de ce membre" style="width:30px; height:30px; font-size:.85rem;">🗑️</button>
-                                    </div>
-                                </div>`;
-                            }).join('');
-                        }
-                    }
-                }
+                rendreVotantsAdmin();
 
                 afficherClassement(statsMatch);
 
@@ -482,11 +467,64 @@
             changerOnglet('noter');
         });
 
+        function rendreVotantsAdmin() {
+            if (!estAdmin) return;
+            const nbTotal = listeVotantsCourante.length;
+            const elBadge = document.getElementById('nb-votants-badge');
+            if (elBadge) elBadge.textContent = nbTotal;
+            const elNb = document.getElementById('nb-votants');
+            if (elNb) elNb.textContent = nbTotal;
+            const panneau = document.getElementById('admin-votants');
+            if (panneau) panneau.style.display = 'block';
+
+            const wrapSearch = document.getElementById('wrap-recherche-votants');
+            if (wrapSearch) wrapSearch.classList.toggle('hidden', nbTotal < 6);
+
+            const conteneurVotants = document.getElementById('conteneur-chips-votants');
+            if (!conteneurVotants) return;
+
+            if (nbTotal === 0) {
+                conteneurVotants.innerHTML = `<p class="muted" style="margin:0; font-size:.84rem;">Aucun vote enregistré pour l'instant sur ce match.</p>`;
+                return;
+            }
+
+            const q = (document.getElementById('recherche-votants')?.value || '').trim().toLowerCase();
+            const filtres = q
+                ? listeVotantsCourante.filter(v => `${v.nomComplet} ${v.email}`.toLowerCase().includes(q))
+                : listeVotantsCourante;
+
+            if (filtres.length === 0) {
+                conteneurVotants.innerHTML = `<p class="muted" style="margin:0; font-size:.84rem;">Aucun votant ne correspond à votre recherche.</p>`;
+                return;
+            }
+
+            conteneurVotants.innerHTML = filtres.map(v => {
+                const nbNotes = (notesDocsParVotant[v.id] || []).length;
+                return `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 10px; background:var(--surface); border:1px solid var(--border); border-radius:10px; flex-shrink:0;">
+                    <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:0;">
+                        <span class="avatar" style="width:28px; height:28px; font-size:.72rem; flex-shrink:0;">${echapper(initiales(v.prenom, v.nomFamille))}</span>
+                        <div style="min-width:0; flex:1;">
+                            <strong style="font-size:.88rem; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${echapper(v.nomComplet)}</strong>
+                            ${v.email ? `<small class="muted" style="font-size:.74rem; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">✉️ ${echapper(v.email)}</small>` : ''}
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                        <span class="tag" style="margin:0; background:rgba(34,197,94,.12); color:var(--vert); border-color:var(--vert); font-weight:700;">✓ A voté${nbNotes > 0 ? ` (${nbNotes})` : ''}</span>
+                        <button type="button" class="btn-supprimer" data-suppr-voter-id="${echapper(v.id)}" data-nom-votant="${echapper(v.nomComplet)}" title="Supprimer tous les votes de ${echapper(v.nomComplet)} sur ce match" aria-label="Supprimer les votes de ce membre" style="width:30px; height:30px; font-size:.85rem;">🗑️</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        document.getElementById('recherche-votants')?.addEventListener('input', rendreVotantsAdmin);
+
         // Bouton admin pour afficher/masquer la liste détaillée des votants
         document.getElementById('btn-toggle-votants')?.addEventListener('click', () => {
             const liste = document.getElementById('liste-detail-votants');
             const btn = document.getElementById('btn-toggle-votants');
             if (!liste || !btn) return;
+            rendreVotantsAdmin();
             const masque = liste.classList.toggle('hidden');
             btn.textContent = masque ? '👁️ Voir qui a voté' : '✕ Masquer la liste';
         });
@@ -494,6 +532,7 @@
         // Bouton dans l'en-tête admin "👥 Votants" -> bascule sur l'onglet classement et déplie la liste
         document.getElementById('btn-header-votants')?.addEventListener('click', () => {
             changerOnglet('classement');
+            rendreVotantsAdmin();
             const liste = document.getElementById('liste-detail-votants');
             const btn = document.getElementById('btn-toggle-votants');
             if (liste) liste.classList.remove('hidden');
