@@ -63,7 +63,7 @@
         <!-- Onglet 2 : Noter les joueurs -->
         <div id="onglet-noter" class="contenu-onglet">
             <div class="card">
-                <p class="muted" style="margin-top:0">Donnez une note de 0 à 10 aux joueurs du match (par pas de 0,5).</p>
+                <p class="muted" style="margin-top:0">Donnez une note de 0 à 10 aux joueurs du match (par pas de 0,5). Pour retirer une note, videz la case ou touchez ✕.</p>
                 <div id="liste-compo"><div class="skeleton small"></div><div class="skeleton small"></div></div>
             </div>
             <div class="sticky-actions hidden" id="barre-notes">
@@ -119,6 +119,7 @@
         let notesDocsParVotant = {};
         let listeVotantsCourante = [];
         let notesExistantes = {};
+        let mesNoteDocsParJoueur = {};
         let modeNoteActif = 'moyenne';
         let donneesCompoCourante = null;
 
@@ -228,6 +229,7 @@
                 const statsMatch = {};
                 const votantsUniques = new Set();
                 notesExistantes = {};
+                mesNoteDocsParJoueur = {};
                 notesDocsDuMatch = [];
                 notesDocsParVotant = {};
 
@@ -247,7 +249,10 @@
                             if (!notesDocsParVotant[voterId]) notesDocsParVotant[voterId] = [];
                             notesDocsParVotant[voterId].push(docId);
                         }
-                        if (voterId === utilisateurActuel.uid) notesExistantes[jId] = parseFloat(noteData.note);
+                        if (voterId === utilisateurActuel.uid) {
+                            notesExistantes[jId] = parseFloat(noteData.note);
+                            mesNoteDocsParJoueur[jId] = docId;
+                        }
                         if (statsMatch[jId]) {
                             statsMatch[jId].total += parseFloat(noteData.note);
                             statsMatch[jId].nb++;
@@ -302,6 +307,23 @@
                     .filter(idx => joueursMap[tactique.titulaires[idx]])
                     .sort((a, b) => a - b);
 
+                function rendreChampNoteLigne(jId, nomComplet) {
+                    if (autoVoteIds.has(jId)) {
+                        return `<span class="tag" style="margin:0; font-size:.74rem; opacity:.85;" title="Vous ne pouvez pas vous noter vous-même">🚫 Vous-même</span>`;
+                    }
+                    const aDejaNote = notesExistantes[jId] !== undefined;
+                    const noteSaved = aDejaNote ? notesExistantes[jId] : "";
+                    const btnRetirer = aDejaNote
+                        ? `<button type="button" class="btn-retirer-note" data-retirer-note="${echapper(jId)}" title="Retirer ma note" aria-label="Retirer ma note pour ${echapper(nomComplet)}" style="width:30px; height:30px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--rouge); cursor:pointer; font-weight:700; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">✕</button>`
+                        : '';
+                    return `
+                        <span style="display:inline-flex; align-items:center; gap:6px; flex-shrink:0;">
+                            <input type="number" inputmode="decimal" class="input-note note-joueur" data-id="${echapper(jId)}"
+                                   min="0" max="10" step="0.5" value="${noteSaved}" placeholder="/10" aria-label="Note de ${echapper(nomComplet)}">
+                            ${btnRetirer}
+                        </span>`;
+                }
+
                 if (slotsOccupes.length > 0) {
                     htmlNoter += `<div class="muted" style="font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; margin:4px 0 6px;">⚽ Titulaires (${echapper(tactique.dispositif)})</div>`;
                     htmlNoter += slotsOccupes.map(idx => {
@@ -315,12 +337,6 @@
                             slotIndex: idx,
                             dispositif: tactique.dispositif
                         });
-                        const estMoi = autoVoteIds.has(jId);
-                        const noteSaved = notesExistantes[jId] !== undefined ? notesExistantes[jId] : "";
-                        const champNote = estMoi
-                            ? `<span class="tag" style="margin:0; font-size:.74rem; opacity:.85;" title="Vous ne pouvez pas vous noter vous-même">🚫 Vous-même</span>`
-                            : `<input type="number" inputmode="decimal" class="input-note note-joueur" data-id="${jId}"
-                                       min="0" max="10" step="0.5" value="${noteSaved}" placeholder="/10" aria-label="Note de ${echapper(j.nomComplet)}">`;
                         return `
                             <div class="joueur-ligne">
                                 <span style="display:inline-flex; align-items:center; gap:6px;">
@@ -328,7 +344,7 @@
                                     <span class="tag" style="margin:0;">${echapper(codePoste)}</span>
                                     <span class="joueur-nom">${echapper(j.nomComplet)}</span>
                                 </span>
-                                ${champNote}
+                                ${rendreChampNoteLigne(jId, j.nomComplet)}
                             </div>`;
                     }).join('');
                 }
@@ -343,19 +359,13 @@
                             benchIndex: idx,
                             dispositif: tactique.dispositif
                         });
-                        const estMoi = autoVoteIds.has(jId);
-                        const noteSaved = notesExistantes[jId] !== undefined ? notesExistantes[jId] : "";
-                        const champNote = estMoi
-                            ? `<span class="tag" style="margin:0; font-size:.74rem; opacity:.85;" title="Vous ne pouvez pas vous noter vous-même">🚫 Vous-même</span>`
-                            : `<input type="number" inputmode="decimal" class="input-note note-joueur" data-id="${jId}"
-                                       min="0" max="10" step="0.5" value="${noteSaved}" placeholder="/10" aria-label="Note de ${echapper(j.nomComplet)}">`;
                         return `
                             <div class="joueur-ligne">
                                 <span style="display:inline-flex; align-items:center; gap:6px;">
                                     <span class="bench-num" style="min-width:22px; height:22px; font-size:.72rem;">${numRemp}</span>
                                     <span class="joueur-nom">${echapper(j.nomComplet)}</span>
                                 </span>
-                                ${champNote}
+                                ${rendreChampNoteLigne(jId, j.nomComplet)}
                             </div>`;
                     }).join('');
                 }
@@ -622,6 +632,24 @@
             }
         });
 
+        document.getElementById('liste-compo').addEventListener('click', async (e) => {
+            const btn = e.target.closest('[data-retirer-note]');
+            if (!btn || !utilisateurActuel) return;
+            const jId = btn.dataset.retirerNote;
+            const docId = mesNoteDocsParJoueur[jId] || `${matchId}_${jId}_${utilisateurActuel.uid}`;
+            btn.disabled = true;
+            try {
+                await deleteDoc(doc(db, "notes", docId));
+                invaliderCache("notes");
+                toast("Note retirée.");
+                await chargerDetailsMatch(true);
+            } catch (err) {
+                console.error("Erreur de suppression :", err);
+                toast("Impossible de retirer la note : " + (err.message || err), 'error');
+                btn.disabled = false;
+            }
+        });
+
         document.getElementById('btn-valider-notes').addEventListener('click', async () => {
             if (!utilisateurActuel) return;
             const bouton = document.getElementById('btn-valider-notes');
@@ -629,31 +657,53 @@
             const promesses = [];
             let invalide = false;
             let autoVoteTente = false;
+            let nbEnregistrees = 0;
+            let nbSupprimees = 0;
+            const avaitDejaDesNotes = Object.keys(notesExistantes).length > 0;
+
             document.querySelectorAll('.note-joueur').forEach(input => {
                 const val = input.value.trim().replace(',', '.');
-                if (val === "") return;
                 const joueurId = input.dataset.id;
+                const docId = mesNoteDocsParJoueur[joueurId] || `${matchId}_${joueurId}_${utilisateurActuel.uid}`;
+
+                if (val === "") {
+                    if (notesExistantes[joueurId] !== undefined || mesNoteDocsParJoueur[joueurId]) {
+                        promesses.push(deleteDoc(doc(db, "notes", docId)));
+                        nbSupprimees++;
+                    }
+                    return;
+                }
+
                 if (autoVoteIds.has(joueurId)) { autoVoteTente = true; return; }
                 const note = parseFloat(val);
                 if (isNaN(note) || note < 0 || note > 10) { invalide = true; return; }
-                promesses.push(setDoc(doc(db, "notes", `${matchId}_${joueurId}_${utilisateurActuel.uid}`), {
+                promesses.push(setDoc(doc(db, "notes", docId), {
                     matchId: matchId,
                     joueurId: joueurId,
                     voterId: utilisateurActuel.uid,
                     note: note,
                     date: new Date().toISOString()
                 }));
+                nbEnregistrees++;
             });
 
             if (autoVoteTente) return toast("Vous ne pouvez pas voter pour vous-même.", 'error');
             if (invalide) return toast("Certaines notes ne sont pas entre 0 et 10.", 'error');
-            if (promesses.length === 0) return toast("Vous n'avez saisi aucune note.", 'error');
+            if (promesses.length === 0) {
+                return toast(avaitDejaDesNotes ? "Aucune modification à enregistrer." : "Vous n'avez saisi aucune note.", avaitDejaDesNotes ? 'info' : 'error');
+            }
 
             chargement(bouton, true);
             try {
                 await Promise.all(promesses);
                 invaliderCache("notes");
-                toast("Vos notes ont bien été enregistrées !");
+                if (nbEnregistrees === 0 && nbSupprimees > 0) {
+                    toast(nbSupprimees > 1 ? "Vos notes ont bien été retirées !" : "Votre note a bien été retirée !");
+                } else if (nbEnregistrees > 0 && nbSupprimees > 0) {
+                    toast(`Notes mises à jour (${nbEnregistrees} enregistrée(s), ${nbSupprimees} retirée(s)) !`);
+                } else {
+                    toast("Vos notes ont bien été enregistrées !");
+                }
                 await chargerDetailsMatch(true);
                 changerOnglet('classement');
             } catch (error) {

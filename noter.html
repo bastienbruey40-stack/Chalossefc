@@ -29,12 +29,13 @@
             <input type="number" id="note" inputmode="decimal" min="0" max="10" step="0.5" placeholder="Ex : 6.5"
                    style="font-size:1.8rem; text-align:center; font-weight:800">
             <button class="btn" type="submit" id="btn-valider">Valider la note</button>
+            <button class="btn-retour hidden" type="button" id="btn-supprimer-note" style="color:var(--rouge); border-color:var(--rouge);">🗑️ Retirer ma note</button>
             <a href="index.html" class="btn-retour">Annuler</a>
         </form>
     </main>
 
     <script type="module">
-        import { doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { doc, setDoc, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
         import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { db, auth, chargerProfil, lireDoc, invaliderCache } from "./js/firebase.js";
         import { toast, flash, estSoiMeme } from "./js/ui.js";
@@ -44,6 +45,7 @@
         const matchId = urlParams.get('match');
         let utilisateurConnecte = null;
         let estAutoVote = false;
+        let aNoteExistante = false;
         let joueurCibleData = null;
 
         if (matchId) document.querySelector('.btn-retour').href = `match_detail.html?match=${matchId}`;
@@ -82,14 +84,30 @@
             if (!matchId || !joueurId || !utilisateurConnecte || estAutoVote) return;
             const snap = await getDoc(doc(db, "notes", `${matchId}_${joueurId}_${utilisateurConnecte.uid}`));
             if (snap.exists()) {
+                aNoteExistante = true;
                 const notePrecedente = snap.data().note;
                 const msg = document.getElementById('message-deja-note');
                 msg.style.display = "block";
-                msg.textContent = `✅ Vous avez déjà donné ${notePrecedente}/10 à ce joueur. Vous pouvez la modifier ci-dessous.`;
+                msg.textContent = `✅ Vous avez déjà donné ${notePrecedente}/10 à ce joueur. Vous pouvez la modifier ou la retirer ci-dessous.`;
                 document.getElementById('note').value = notePrecedente;
                 document.getElementById('btn-valider').textContent = "Mettre à jour ma note";
+                document.getElementById('btn-supprimer-note').classList.remove('hidden');
             }
         }
+
+        async function supprimerMaNote() {
+            if (!utilisateurConnecte || !matchId || !joueurId) return;
+            try {
+                await deleteDoc(doc(db, "notes", `${matchId}_${joueurId}_${utilisateurConnecte.uid}`));
+                invaliderCache("notes");
+                flash("Note retirée !");
+                window.location.href = `match_detail.html?match=${matchId}`;
+            } catch (err) {
+                toast("Erreur lors de la suppression : " + err.message, 'error');
+            }
+        }
+
+        document.getElementById('btn-supprimer-note').addEventListener('click', supprimerMaNote);
 
         document.getElementById('form-note').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -97,7 +115,13 @@
             if (estAutoVote) return toast("Vous ne pouvez pas voter pour vous-même.", 'error');
             if (!matchId) return toast("Aucun match n'a été sélectionné.", 'error');
 
-            const valeurNote = parseFloat(document.getElementById('note').value.replace(',', '.'));
+            const brut = document.getElementById('note').value.trim().replace(',', '.');
+            if (brut === "" && aNoteExistante) {
+                await supprimerMaNote();
+                return;
+            }
+
+            const valeurNote = parseFloat(brut);
             if (isNaN(valeurNote) || valeurNote < 0 || valeurNote > 10) {
                 return toast("Merci de rentrer une note comprise entre 0 et 10.", 'error');
             }

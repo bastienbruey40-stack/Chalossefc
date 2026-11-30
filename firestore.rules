@@ -79,15 +79,18 @@ service cloud.firestore {
       allow create, update: if estConnecte() &&
         !estAutoVote() &&
         (
-          request.resource.data.voterId == request.auth.uid ||
-          request.resource.data.votant_id == request.auth.uid ||
+          ('voterId' in request.resource.data && request.resource.data.voterId == request.auth.uid) ||
+          ('votant_id' in request.resource.data && request.resource.data.votant_id == request.auth.uid) ||
           estAdmin()
         );
 
       // Un administrateur peut supprimer des notes, ou un utilisateur sa propre note
       allow delete: if estAdmin() || (
         estConnecte() &&
-        (resource.data.voterId == request.auth.uid || resource.data.votant_id == request.auth.uid)
+        (
+          ('voterId' in resource.data && resource.data.voterId == request.auth.uid) ||
+          ('votant_id' in resource.data && resource.data.votant_id == request.auth.uid)
+        )
       );
     }
 
